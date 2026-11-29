@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KARMA Sales AI
 
-## Getting Started
+Sales operations dashboard for **KARMA Jewelry Manufacturer** (B2B casting, Bali).
 
-First, run the development server:
+- Spec: [`documents/SPEC-v2.md`](./documents/SPEC-v2.md)
+- Plan: [`documents/PLAN.md`](./documents/PLAN.md)
+- WhatsApp: [`documents/WHATSAPP.md`](./documents/WHATSAPP.md)
+
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind + PWA
+- **Neon** (Postgres) + Drizzle
+- **Cloudinary** (media)
+- **Gemini** fallback: `3.5-flash-lite` → `3.1-flash-lite` → `3.6-flash` → `3.8-flash`
+- Chat: **mock** → WAHA lab → Meta Coexistence
+
+Copy `.env.example` → `.env.local` and fill keys. Check `/api/health/stack`.
+
+## Develop
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+PWA service worker **dimatikan di development**. Uji install:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build && npm start
+```
 
-## Learn More
+## Slice 1
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- App shell + 12 routes
+- Dashboard + seed conversations / team / SLA / jam bisnis
+- WhatsApp Sync checklist (mock)
