@@ -9,8 +9,7 @@ export default async function ConversationsFollowUpsPage() {
   return (
     <div>
       <p className="mb-4 text-sm text-[var(--muted)]">
-        Follow-up terbuka. Yang jatuh tempo hari ini juga muncul di Dashboard /
-        Morning Briefing.
+        Follow-up terbuka. Yang jatuh tempo hari ini juga muncul di Dashboard.
       </p>
 
       {data.rows.length === 0 ? (

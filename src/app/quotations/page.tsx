@@ -5,7 +5,7 @@ export default function QuotationsPage() {
     <StubPage
       title="Quotations"
       description="Draft penawaran. Tidak boleh dikirim sebelum disetujui Feri atau Angita."
-      nextSlice="Slice 3"
+      later="Menyusul bersama approval."
     />
   );
 }

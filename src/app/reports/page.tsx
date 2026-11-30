@@ -5,7 +5,7 @@ export default function ReportsPage() {
     <StubPage
       title="Reports"
       description="Laporan AI & operasional untuk supervisor/owner: akurasi klasifikasi, waktu balasan, load per sales."
-      nextSlice="Slice 6"
+      later="Menyusul setelah ada cukup data chat."
     />
   );
 }

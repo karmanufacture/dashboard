@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DashboardCharts } from "@/components/dashboard-charts";
 import { PageHeader } from "@/components/page-header";
 import {
   FIRST_REPLY_SLA_MINUTES,
@@ -66,6 +67,8 @@ export default async function DashboardPage() {
           </div>
         ))}
       </section>
+
+      <DashboardCharts charts={data.charts} />
 
       <section className="mt-10">
         <div className="mb-4 flex items-end justify-between gap-3">

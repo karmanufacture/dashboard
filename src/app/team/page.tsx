@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header";
 import { SettingsBack } from "@/components/settings-back";
-import { roleLabel } from "@/lib/format";
+import { levelLabel, roleLabel } from "@/lib/format";
 import { listTeamMembers } from "@/lib/team/queries";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function TeamPage() {
                 <div>
                   <p className="font-medium text-[var(--ink)]">{m.name}</p>
                   <p className="mt-0.5 text-sm text-[var(--ink-soft)]">
-                    {m.title ?? "—"}
+                    {m.title?.replace(/\s*\(L[^)]*\)\s*$/, "") || "—"}
                   </p>
                   <p className="mt-2 text-xs text-[var(--muted)]">{m.email}</p>
                   {m.backupOfUserId ? (
@@ -40,9 +40,14 @@ export default async function TeamPage() {
                     </p>
                   ) : null}
                 </div>
-                <span className="rounded bg-[var(--surface)] px-2 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-soft)]">
-                  {roleLabel(m.role)}
-                </span>
+                <div className="text-right">
+                  <span className="inline-block rounded bg-[var(--accent-soft)] px-2 py-1 text-[11px] font-medium tracking-[0.08em] text-[var(--accent)]">
+                    {levelLabel(m.role)}
+                  </span>
+                  <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    {roleLabel(m.role)}
+                  </p>
+                </div>
               </div>
             </li>
           ))}

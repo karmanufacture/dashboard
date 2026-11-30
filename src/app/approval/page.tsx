@@ -5,7 +5,7 @@ export default function ApprovalPage() {
     <StubPage
       title="Approval Center"
       description="Feri atau Angita menyetujui syarat komersial. AI tidak pernah approve."
-      nextSlice="Slice 3"
+      later="Menyusul setelah inbox percakapan dipakai."
     />
   );
 }

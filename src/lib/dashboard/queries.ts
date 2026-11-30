@@ -27,12 +27,70 @@ export type DashboardStats = {
   followUpsDueToday: number | null;
 };
 
+export type ChartBar = {
+  label: string;
+  value: number;
+  tone?: "ink" | "accent" | "warn" | "danger";
+};
+
+export type DashboardCharts = {
+  byCategory: ChartBar[];
+  byAssignee: ChartBar[];
+  byWait: ChartBar[];
+  last7Days: ChartBar[];
+};
+
 export type DashboardData = {
   source: "neon" | "unavailable";
   stats: DashboardStats;
   unrepliedRows: DashboardConversation[];
+  charts: DashboardCharts;
   error?: string;
 };
+
+function emptyCharts(): DashboardCharts {
+  return {
+    byCategory: [
+      { label: "Customer baru", value: 0, tone: "accent" },
+      { label: "Existing", value: 0, tone: "ink" },
+      { label: "Complain", value: 0, tone: "danger" },
+    ],
+    byAssignee: [],
+    byWait: [
+      { label: "< 8 mnt", value: 0, tone: "accent" },
+      { label: "8–30 mnt", value: 0, tone: "ink" },
+      { label: "30–60 mnt", value: 0, tone: "warn" },
+      { label: "> 60 mnt", value: 0, tone: "danger" },
+    ],
+    last7Days: [],
+  };
+}
+
+function witaDayKey(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Makassar",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+function last7DayKeys(now: Date) {
+  const today = witaDayKey(now);
+  const anchor = new Date(`${today}T12:00:00+08:00`);
+  const keys: { key: string; label: string }[] = [];
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date(anchor.getTime() - i * 24 * 60 * 60 * 1000);
+    const key = witaDayKey(d);
+    const label = new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Makassar",
+      weekday: "short",
+      day: "numeric",
+    }).format(d);
+    keys.push({ key, label });
+  }
+  return keys;
+}
 
 function minutesSince(date: Date | null, now: Date): number {
   if (!date) return 0;
@@ -76,6 +134,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       source: "unavailable",
       stats: emptyStats(),
       unrepliedRows: [],
+      charts: emptyCharts(),
       error: "DATABASE_URL belum di-set",
     };
   }
@@ -136,6 +195,70 @@ export async function getDashboardData(): Promise<DashboardData> {
     // oldest waiting first already by waitingSince asc; nulls last-ish — re-sort by minutes desc for UX
     unrepliedRows.sort((a, b) => b.unrepliedMinutes - a.unrepliedMinutes);
 
+    const sales = await db
+      .select({ name: users.name })
+      .from(users)
+      .where(eq(users.role, "sales_admin"))
+      .orderBy(asc(users.name));
+
+    const byAssignee: ChartBar[] = sales.map((s) => ({
+      label: s.name,
+      value: unrepliedRows.filter((r) => r.assigneeName === s.name).length,
+      tone: "ink",
+    }));
+    const unassigned = unrepliedRows.filter((r) => !r.assigneeName).length;
+    if (unassigned > 0 || byAssignee.length === 0) {
+      byAssignee.push({
+        label: "Belum di-assign",
+        value: unassigned,
+        tone: "warn",
+      });
+    }
+
+    const byWait: ChartBar[] = [
+      {
+        label: "< 8 mnt",
+        value: unrepliedRows.filter((r) => r.unrepliedMinutes < 8).length,
+        tone: "accent",
+      },
+      {
+        label: "8–30 mnt",
+        value: unrepliedRows.filter(
+          (r) => r.unrepliedMinutes >= 8 && r.unrepliedMinutes < 30,
+        ).length,
+        tone: "ink",
+      },
+      {
+        label: "30–60 mnt",
+        value: unrepliedRows.filter(
+          (r) => r.unrepliedMinutes >= 30 && r.unrepliedMinutes < 60,
+        ).length,
+        tone: "warn",
+      },
+      {
+        label: "> 60 mnt",
+        value: unrepliedRows.filter((r) => r.unrepliedMinutes >= 60).length,
+        tone: "danger",
+      },
+    ];
+
+    const dayKeys = last7DayKeys(now);
+    const windowStart = new Date(`${dayKeys[0].key}T00:00:00+08:00`);
+    const createdRows = await db
+      .select({ createdAt: conversations.createdAt })
+      .from(conversations)
+      .where(gte(conversations.createdAt, windowStart));
+    const counts = new Map<string, number>();
+    for (const row of createdRows) {
+      const key = witaDayKey(row.createdAt);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const last7Days: ChartBar[] = dayKeys.map((d) => ({
+      label: d.label,
+      value: counts.get(d.key) ?? 0,
+      tone: "accent",
+    }));
+
     const [followUpRow] = await db
       .select({ count: sql<number>`cast(count(*) as int)` })
       .from(followUps)
@@ -158,6 +281,16 @@ export async function getDashboardData(): Promise<DashboardData> {
         followUpsDueToday: Number(followUpRow?.count ?? 0),
       },
       unrepliedRows,
+      charts: {
+        byCategory: [
+          { label: "Customer baru", value: byCat.new, tone: "accent" },
+          { label: "Existing", value: byCat.existing, tone: "ink" },
+          { label: "Complain", value: byCat.complain, tone: "danger" },
+        ],
+        byAssignee,
+        byWait,
+        last7Days,
+      },
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : "query failed";
@@ -165,6 +298,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       source: "unavailable",
       stats: emptyStats(),
       unrepliedRows: [],
+      charts: emptyCharts(),
       error: message,
     };
   }

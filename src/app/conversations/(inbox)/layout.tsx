@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header";
 import { ConversationsTabs } from "@/components/conversations-tabs";
 
-export default function ConversationsLayout({
+export default function ConversationsInboxLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -10,7 +10,7 @@ export default function ConversationsLayout({
     <div>
       <PageHeader
         title="Conversations"
-        description="Inbox chat + follow-ups. Escalations, quotations, dan customer detail menyusul di dalam thread."
+        description="Inbox chat yang belum dibalas. Buka satu chat untuk lihat thread dan koreksi kategori."
       />
       <ConversationsTabs />
       {children}

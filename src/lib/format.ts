@@ -41,6 +41,19 @@ export function roleLabel(role: string): string {
   }
 }
 
+export function levelLabel(role: string): string {
+  switch (role) {
+    case "owner":
+      return "L4";
+    case "supervisor":
+      return "L3";
+    case "sales_admin":
+      return "L1 / L2";
+    default:
+      return "";
+  }
+}
+
 export function emptyData(value: number | string | null | undefined): string {
   if (value === null || value === undefined || value === "") return "belum ada data";
   if (typeof value === "number" && Number.isNaN(value)) return "belum ada data";
